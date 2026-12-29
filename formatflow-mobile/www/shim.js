@@ -5,7 +5,7 @@
   window.ffSave = async function (name, blob) {
     name = String(name || "file").replace(/[\\/:*?"<>|]+/g, "_");
     if (native) {
-      const FS = cap.registerPlugin("Filesystem"), Share = cap.registerPlugin("Share");
+      const gp = n => cap.registerPlugin ? cap.registerPlugin(n) : cap.Plugins[n]; const FS = gp("Filesystem"), Share = gp("Share");
       const w = await FS.writeFile({ path: name, data: await toB64(blob), directory: "CACHE" });
       await Share.share({ title: name, dialogTitle: "Save or share " + name, url: w.uri });
     } else {
