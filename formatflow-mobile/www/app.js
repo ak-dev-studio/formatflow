@@ -6,31 +6,61 @@ const app = $("#app");
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
 const { PDFDocument } = PDFLib;
 
-/* ---------- home ---------- */
+/* ---------- shell ---------- */
+const I = {
+  img:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>',
+  merge:'<svg viewBox="0 0 24 24"><rect x="4" y="3" width="10" height="13" rx="2"/><rect x="10" y="8" width="10" height="13" rx="2"/></svg>',
+  comp:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg>',
+  drop:'<svg viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>',
+  tax:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></svg>',
+  type:'<svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h0M10 10h0M14 10h0M18 10h0M7 14h10"/></svg>'
+};
+const CH = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
+const TABS = { drop: ["FormatFlow Drop", "drop/index.html"], tax: ["Advance tax", "tools/advtax.html"], type: ["Typing Practice", "tools/typing.html"] };
+const frames = {};
+const TITLES = { img: "Images to PDF", merge: "Merge PDFs", comp: "Compress PDF" };
+function chrome(title, back) {
+  $("#ttl").innerHTML = title || "Format<span>Flow</span>";
+  $("#bk").hidden = !back; $("#lg").hidden = !!back;
+}
+function activeTab(t) { document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); }
+function showApp(on) { app.hidden = !on; for (const k in frames) frames[k].hidden = on || frames[k]._k !== showApp.cur; }
+showApp.cur = null;
+function tab(t) {
+  activeTab(t);
+  if (t === "home") { showApp.cur = null; chrome(); home(); showApp(true); return; }
+  const [title, src] = TABS[t];
+  if (!frames[t]) { const f = document.createElement("iframe"); f.className = "frm"; f.src = src; f._k = t; f.allow = "camera;clipboard-write"; $("#main").appendChild(f); frames[t] = f; }
+  showApp.cur = t; chrome(title, false); showApp(false);
+}
 function home() {
+  const T = (k, t, s, go) => `<button class="tile" data-go="${go}"><div class="ic">${I[k]}</div><div class="t"><b>${t}</b><small>${s}</small></div>${CH}</button>`;
   app.innerHTML = `
-  <h1>Format<span>Flow</span></h1><p class="sub">Your files stay on your phone.</p>
+  <div class="hero"><h2>Your files, handled.</h2><p>PDF tools that run on your phone. Nothing leaves your device.</p></div>
   <div class="lab">PDF TOOLS</div>
-  <div class="grid">
-    <button class="tile" data-go="img"><div class="ic">🖼️</div><b>Images to PDF</b><small>Photos or scans into one PDF</small></button>
-    <button class="tile" data-go="merge"><div class="ic">➕</div><b>Merge PDFs</b><small>Combine PDFs in any order</small></button>
-    <button class="tile wide" data-go="comp"><div class="ic">📉</div><b>Compress PDF</b><small>Make a PDF small enough to email or upload</small></button>
+  <div class="list">
+    ${T("img", "Images to PDF", "Photos or scans into one PDF", "img")}
+    ${T("merge", "Merge PDFs", "Combine PDFs in any order", "merge")}
+    ${T("comp", "Compress PDF", "Make a PDF small enough to email or upload", "comp")}
   </div>
-  <div class="lab">SEND AND RECEIVE</div>
-  <div class="grid"><a class="tile wide" href="drop/index.html"><div class="ic">📲</div><b>FormatFlow Drop</b><small>Send files between your phone, PC and browser. Straight from device to device.</small></a></div>
-  <div class="lab">ALSO FROM THE DEVELOPER</div>
-  <div class="grid">
-    <a class="tile" href="tools/advtax.html"><div class="ic">₹</div><b>Advance tax</b><small>FY 2026-27 amount and instalments</small></a>
-    <a class="tile" href="tools/typing.html"><div class="ic">⌨️</div><b>Typing Practice</b><small>Build speed alone or with your team</small></a>
+  <div class="lab">MORE FROM FORMATFLOW</div>
+  <div class="list">
+    ${T("drop", "FormatFlow Drop", "Send files between your phone, PC and browser", "t:drop")}
+    ${T("tax", "Advance tax", "FY 2026-27 amount and instalments", "t:tax")}
+    ${T("type", "Typing Practice", "Build speed alone or with your team", "t:type")}
   </div>`;
-  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(b.dataset.go));
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go; g.startsWith("t:") ? goTab(g.slice(2)) : go(g); });
+  app.scrollTop = 0;
 }
 const TOOLS = { img: imagesTool, merge: mergeTool, comp: compressTool };
-function go(t) { history.pushState({ t }, ""); TOOLS[t](); scrollTo(0, 0); }
-addEventListener("popstate", () => { const t = history.state && history.state.t; t ? TOOLS[t]() : home(); });
+function go(t) { history.pushState({ t }, ""); runTool(t); }
+function runTool(t) { showApp.cur = null; activeTab("home"); chrome(TITLES[t], true); showApp(true); TOOLS[t](); app.scrollTop = 0; }
+function goTab(t) { history.pushState({ tab: t }, ""); tab(t); }
+addEventListener("popstate", () => { const s = history.state || {}; s.t ? runTool(s.t) : s.tab ? tab(s.tab) : tab("home"); });
+$("#bk").onclick = () => history.back();
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => { const t = b.dataset.tab; if (t === "home") { history.state && (history.state.t || history.state.tab) ? history.pushState({}, "") : 0; tab("home"); } else goTab(t); });
 function shell(title, sub) {
-  app.innerHTML = `<button class="back" id="bk">← All tools</button><h2 style="font-size:24px;margin:6px 0 2px">${title}</h2><p class="sub" style="margin-top:2px">${sub}</p><div id="body"></div>`;
-  $("#bk").onclick = () => history.back();
+  app.innerHTML = `<p class="sub" style="margin:2px 0 14px">${sub}</p><div id="body"></div>`;
   return $("#body");
 }
 function pick(accept, multiple, capture) {
@@ -166,4 +196,16 @@ function compressTool() {
     mk.disabled = !file;
   };
 }
-history.state && history.state.t ? TOOLS[history.state.t]() : home();
+tab("home");
+
+/* Google sign-in return: the phone opens com.akdev.formatflow://auth after Chrome finishes */
+try {
+  const P = window.Capacitor && Capacitor.Plugins;
+  if (P && P.App) P.App.addListener("appUrlOpen", e => {
+    if (!/^com\.akdev\.formatflow:/.test(e.url || "")) return;
+    try { P.Browser.close(); } catch (_) {}
+    window.__ffAuth = e.url;
+    if (frames.drop && showApp.cur === "drop") frames.drop.contentWindow.postMessage({ ffAuthReady: 1 }, "*");
+    else { if (frames.drop) frames.drop.contentWindow.postMessage({ ffAuthReady: 1 }, "*"); goTab("drop"); }
+  });
+} catch (_) {}

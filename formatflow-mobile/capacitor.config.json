@@ -2,5 +2,8 @@
   "appId": "com.akdev.formatflow",
   "appName": "FormatFlow",
   "webDir": "www",
-  "server": { "androidScheme": "https" }
+  "server": {
+    "androidScheme": "https"
+  },
+  "backgroundColor": "#0a1230"
 }

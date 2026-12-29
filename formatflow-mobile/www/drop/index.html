@@ -110,7 +110,7 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const CFG=window.DROP_CFG;
-const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const sb=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:(window.chrome&&window.chrome.webview)?"pkce":"implicit"}});
 const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}].concat(CFG.turn?[CFG.turn]:[])};
 const rid=()=>Math.random().toString(36).slice(2,10);
 const size=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(0)+" KB":n<1073741824?(n/1048576).toFixed(1)+" MB":(n/1073741824).toFixed(2)+" GB";
@@ -136,7 +136,31 @@ $("go").onclick=async()=>{
   }catch(e){$("aerr").style.color="";$("aerr").textContent=/Invalid login/i.test(e.message)?"That email or password is not right.":e.message||"Could not sign in."}
   $("go").disabled=false;
 };
-$("goog").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+const WIN=!!(window.chrome&&window.chrome.webview);
+if(WIN)window.chrome.webview.addEventListener("message",async e=>{const q=new URLSearchParams(String(e.data));try{if(q.get("code")){const{error}=await sb.auth.exchangeCodeForSession(q.get("code"));if(error)throw error}else throw new Error(q.get("error_description")||"Google sign-in was cancelled.")}catch(x){$("aerr").style.color="";$("aerr").textContent=x.message||"Google sign-in failed."}});
+const NATIVE=(()=>{try{const c=window.top.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())}catch(e){return false}})();
+$("goog").onclick=async()=>{
+  if(WIN){$("aerr").textContent="";const{data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"http://127.0.0.1:53682/",skipBrowserRedirect:true}});
+    if(error||!data||!data.url){$("aerr").textContent=(error&&error.message)||"Could not start Google sign-in.";return}
+    window.chrome.webview.postMessage({t:"open",url:data.url});return}
+  if(!NATIVE){sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});return}
+  $("aerr").textContent="";
+  const{data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"com.akdev.formatflow://auth",skipBrowserRedirect:true}});
+  if(error||!data||!data.url){$("aerr").textContent=(error&&error.message)||"Could not start Google sign-in.";return}
+  try{await window.top.Capacitor.Plugins.Browser.open({url:data.url})}catch(e){$("aerr").textContent="Could not open the browser."}
+};
+async function takeAuth(){
+  let u;try{u=window.top.__ffAuth;window.top.__ffAuth=null}catch(e){}
+  if(!u)return;
+  const q=new URLSearchParams(u.split(/[?#]/).slice(1).join("&"));
+  try{
+    if(q.get("access_token")&&q.get("refresh_token")){const{error}=await sb.auth.setSession({access_token:q.get("access_token"),refresh_token:q.get("refresh_token")});if(error)throw error}
+    else if(q.get("code")){const{error}=await sb.auth.exchangeCodeForSession(q.get("code"));if(error)throw error}
+    else throw new Error(q.get("error_description")||"Google sign-in was cancelled.");
+  }catch(e){$("aerr").style.color="";$("aerr").textContent=e.message||"Google sign-in failed."}
+}
+addEventListener("message",e=>{if(e.data&&e.data.ffAuthReady)takeAuth()});
+takeAuth();
 $("forgot").onclick=async e=>{e.preventDefault();const email=$("em").value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){$("aerr").textContent="Type your email above first.";return}
   const{error}=await sb.auth.resetPasswordForEmail(email);$("aerr").style.color=error?"":"var(--ok)";$("aerr").textContent=error?error.message:"If that email has an account, a reset link is on its way."};
 $("out").onclick=async()=>{await stop();await sb.auth.signOut()};
