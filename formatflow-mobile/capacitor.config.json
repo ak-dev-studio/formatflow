@@ -1,0 +1,6 @@
+{
+  "appId": "com.akdev.formatflow",
+  "appName": "FormatFlow",
+  "webDir": "www",
+  "server": { "androidScheme": "https" }
+}
