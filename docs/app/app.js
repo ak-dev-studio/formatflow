@@ -66,7 +66,7 @@ const I = {
 };
 const CH = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const TABS = { drop: ["FormatFlow Drop", "drop/index.html"], tax: ["Advance tax", "tools/advtax.html"] };
-const APP_VERSION = "1.2";
+const APP_VERSION = "1.3";
 const frames = {};
 const TITLES = { img: "Images to PDF", merge: "Merge PDFs", comp: "Compress PDF" };
 function chrome(title, back) {
@@ -95,11 +95,12 @@ function home() {
     ${T("drop", "FormatFlow Drop", "Send files between your phone, PC and browser", "t:drop")}
     ${T("tax", "Advance tax", "FY 2026-27 amount and instalments", "t:tax")}
   </div>
-  <div class="acct"><span id="who"></span><button id="so">Sign out</button></div>
+  <div class="acct"><span id="who"></span><button id="snd"></button><button id="so">Sign out</button></div>
   <div class="hint" style="text-align:center;margin-bottom:8px">FormatFlow ${APP_VERSION}</div>`;
 
-  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { const g = b.dataset.go; g.startsWith("t:") ? goTab(g.slice(2)) : go(g); });
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { ffSound.select(); const g = b.dataset.go; g.startsWith("t:") ? goTab(g.slice(2)) : go(g); });
   ffSB.auth.getSession().then(({ data }) => { const w = $("#who"); if (w) w.textContent = data.session ? "Signed in as " + data.session.user.email : ""; });
+  const sn = $("#snd"); const sl = () => sn.textContent = ffSound.on() ? "Sounds on" : "Sounds off"; sl(); sn.onclick = () => { ffSound.set(!ffSound.on()); sl(); ffSound.select(); };
   $("#so").onclick = () => ffSB.auth.signOut();
   app.scrollTop = 0;
 }
@@ -122,6 +123,7 @@ function pick(accept, multiple, capture) {
 }
 const setProg = (el, p, txt) => { el.hidden = false; el.querySelector("i").style.width = p + "%"; if (txt != null) el.nextElementSibling.textContent = txt; };
 async function done(box, name, blob, extra) {
+  ffSound.done();
   box.innerHTML = `<div class="msg ok"><b>${esc(name)}</b> is ready · ${sz(blob.size)}${extra ? "<br>" + extra : ""}</div>
   <div class="row"><button class="pri" id="sv">Save or share</button><button id="again">Start again</button></div>`;
   $("#sv", box).onclick = () => ffSave(name, blob).catch(e => alert("Could not save: " + (e.message || e)));
@@ -130,6 +132,7 @@ async function done(box, name, blob, extra) {
 const reorderList = (arr, render) => (e) => {
   const b = e.target.closest("button[data-a]"); if (!b) return;
   const i = +b.dataset.i, a = b.dataset.a;
+  ffSound.tick(i);
   if (a === "up" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
   if (a === "dn" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
   if (a === "rm") arr.splice(i, 1);
@@ -175,7 +178,7 @@ function imagesTool() {
       setProg(prog, 100, "Finishing…");
       const bytes = await pdf.save(), name = ($("#nm", b).value.trim() || "Scan") + ".pdf";
       prog.hidden = true; $(".hint", b).textContent = ""; await done($("#out", b), name, new Blob([bytes], { type: "application/pdf" }));
-    } catch (e) { prog.hidden = true; $("#out", b).innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+    } catch (e) { prog.hidden = true; $("#out", b).innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; ffSound.fail(); }
     mk.disabled = false;
   };
   render();
@@ -206,7 +209,7 @@ function mergeTool() {
       }
       setProg(prog, 100, "Finishing…"); const bytes = await out.save(); prog.hidden = true; $(".hint", b).textContent = "";
       await done($("#out", b), ($("#nm", b).value.trim() || "Merged") + ".pdf", new Blob([bytes], { type: "application/pdf" }), `${out.getPageCount()} pages`);
-    } catch (e) { prog.hidden = true; $("#out", b).innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+    } catch (e) { prog.hidden = true; $("#out", b).innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; ffSound.fail(); }
     mk.disabled = files.length < 2;
   };
   render();
@@ -243,7 +246,7 @@ function compressTool() {
       const name = file.name.replace(/\.pdf$/i, "") + " (compressed).pdf";
       const small = bytes.length >= file.size;
       await done($("#out", b), name, new Blob([bytes], { type: "application/pdf" }), small ? `This PDF was already small, so it did not get smaller (${sz(file.size)} → ${sz(bytes.length)}). Try Strong, or keep your original.` : `${sz(file.size)} → ${sz(bytes.length)} (${Math.round((1 - bytes.length / file.size) * 100)}% smaller)`);
-    } catch (e) { prog.hidden = true; $("#out", b).innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; }
+    } catch (e) { prog.hidden = true; $("#out", b).innerHTML = `<div class="msg err">${esc(e.message || e)}</div>`; ffSound.fail(); }
     mk.disabled = !file;
   };
 }
@@ -258,3 +261,8 @@ try {
     takeAuthUrl(e.url);
   });
 } catch (_) {}
+
+/* start-up: same as the Windows app: a soft rising whoosh, then a three-note chime */
+ffSound.whoosh();
+setTimeout(() => ffSound.done(), 2300);
+setTimeout(() => { const s = $("#splash"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 500); } }, 2500);

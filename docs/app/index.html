@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FormatFlow</title>
 <script src="shim.js"></script>
+<script src="sounds.js"></script>
 <script src="drop/config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -79,9 +80,10 @@ button{border-radius:14px}
 .gg{width:100%;background:#fff;color:#1a1f36;border:0;font-weight:700;border-radius:14px;min-height:50px}
 input[type=password]{font:16px "Red Hat Text",sans-serif;width:100%;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--edge);background:var(--inp);color:var(--ink)}
 .acct{margin:26px 2px 6px;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px}.acct span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.acct button{min-height:36px;padding:0 14px;font-size:13px}
-</style>
+#splash{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 60% at 50% 40%,#1a2a6e 0%,#0a1230 65%);transition:opacity .5s}#splash.out{opacity:0}#splash img{width:96px;height:96px;border-radius:24px;animation:pop 1.4s ease-out both,glow 2.4s ease-in-out infinite alternate}#splash h2{font-size:32px;animation:pop 1.4s .2s ease-out both}#splash h2 span{color:var(--blue)}@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}@keyframes glow{from{box-shadow:0 0 20px #5b6dff55}to{box-shadow:0 0 60px #8a5bffaa}}</style>
 </head>
 <body>
+<div id="splash"><img src="logo.png" alt=""><h2>Format<span>Flow</span></h2></div>
 <header class="top"><button class="bk" id="bk" hidden aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><img id="lg" src="logo.png" alt=""><h1 id="ttl">Format<span>Flow</span></h1></header>
 <main id="main"><div class="wrap" id="app"></div></main>
 <nav class="bar" id="nav">
