@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../shim.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FormatFlow Drop</title>
+<meta name="theme-color" content="#3b4fd8">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1433);--soft:light-dark(#f3f5fc,#121d45);--edge:light-dark(#d5dbef,#2a3870);--ink:light-dark(#0b1433,#eef1fb);--mute:light-dark(#4a5578,#a8b2d6);--blue:light-dark(#3b4fd8,#7d8cff);--yel:#f7e463;--red:#d23a22;--ok:#2fa968;--inp:light-dark(#fff,#0e1838)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 "Red Hat Text",system-ui,sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;margin:0}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:clamp(26px,6vw,36px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
+h1 span{color:var(--blue)}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+button{font:500 15px "Red Hat Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+button.pri{background:var(--blue);color:#fff;font-weight:700}
+button.bad{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input[type=text],input[type=email],input[type=password]{font:16px "Red Hat Text",sans-serif;width:100%;min-height:46px;padding:8px 12px;border-radius:8px;border:1px solid var(--edge);background:var(--inp);color:var(--ink)}
+label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
+.card{border:1px solid var(--edge);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{font-size:18px;margin-bottom:10px}
+.banner{background:var(--soft);border-left:4px solid var(--yel);padding:10px 14px;border-radius:6px;font-size:15px;margin-bottom:16px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin:8px 0 0}
+[hidden]{display:none!important}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--edge);margin-bottom:6px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mute)}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--blue);font-weight:700}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--edge)}
+.zone{border:2px dashed var(--edge);border-radius:14px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--soft);transition:.15s}
+.zone.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.zone b{display:block;font:800 18px "Red Hat Display",sans-serif}
+.zone span{color:var(--mute);font-size:14px}
+.dev{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--edge);border-radius:12px;margin-top:10px;transition:.15s}
+.dev.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.dev .ic{width:42px;height:42px;border-radius:10px;background:var(--soft);display:grid;place-items:center;font-size:22px;flex:none}
+.dev .nm{flex:1}.dev .nm b{display:block}.dev .nm small{color:var(--mute)}
+.dev button{min-height:40px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.me{display:flex;gap:8px}
+.prog{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .1s}
+.item{padding:10px 0;border-top:1px solid var(--edge)}.item:first-of-type{border-top:0}
+.item .t{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.item small{color:var(--mute)}
+.modal{position:fixed;inset:0;background:#0b1433b3;display:grid;place-items:center;padding:16px;z-index:10}
+.modal .card{background:var(--bg);width:min(440px,100%);margin:0}
+.hint{color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
+.embedded #auth,.embedded #out{display:none!important}#wait{padding:40px 20px;text-align:center;color:var(--mute,#888)}</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="top">
+  <div><h1>FormatFlow <span>Drop</span></h1><p class="sub">Send files between your own devices. They go straight from one to the other.</p></div>
+  <button id="out" hidden>Sign out</button>
+ </div>
+
+ <section id="auth" class="card" hidden>
+  <div class="tabs"><button id="tin" class="on">Sign in</button><button id="tup">Create account</button></div>
+  <button id="goog" style="width:100%;margin-top:12px">Continue with Google</button>
+  <div class="or">or with email</div>
+  <label for="em">Email</label><input id="em" type="email" autocomplete="email">
+  <label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password">
+  <button class="pri" id="go" style="width:100%;margin-top:14px">Sign in</button>
+  <p class="err" id="aerr"></p>
+  <p class="hint" style="margin:6px 0 0"><a href="#" id="forgot" style="color:var(--blue)">Forgot password?</a> &nbsp; Use the same account you use in FormatFlow.</p>
+ </section>
+
+ <div id="app" hidden>
+  <div class="banner" id="status"></div>
+
+  <section class="card">
+   <h2>This device</h2>
+   <div class="me"><input id="dn" type="text" maxlength="24" aria-label="Device name"><button id="sv">Save</button></div>
+  </section>
+
+  <section class="card">
+   <h2>Send files</h2>
+   <div class="zone" id="zone" tabindex="0" role="button"><b>Drop files here</b><span>or tap to choose files, then pick a device below</span></div>
+   <input id="fi" type="file" multiple hidden>
+   <p class="hint" id="pend" hidden></p>
+   <div id="devs"></div>
+  </section>
+
+  <section class="card" id="rc" hidden><h2>Received</h2><div id="rl"></div></section>
+  <section class="card" id="tc" hidden><h2>Sending</h2><div id="tl"></div></section>
+  <p class="hint">Both devices need to be open at the same time. Nothing is stored on a server.</p>
+ </div>
+</div>
+
+<div class="modal" id="ask" hidden><div class="card">
+ <h2 id="at"></h2><p id="ab" style="color:var(--mute)"></p>
+ <div class="row"><button class="pri" id="yes">Accept</button><button class="bad" id="no">Decline</button></div>
+</div></div>
+
+<script src="config.js"></script>
+<script src="../lib/supabase.min.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const CFG=window.DROP_CFG;
+const EMB=(()=>{try{return window.top!==window&&!!window.top.ffSB}catch(e){return false}})();
+const WIN0=!!(window.chrome&&window.chrome.webview);
+const EMBED=EMB||WIN0;
+if(EMBED)document.documentElement.classList.add("embedded");
+const sb=supabase.createClient(CFG.url,CFG.key,{auth:EMBED?{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:"implicit"}});
+const ICE={iceServers:[{urls:["stun:stun.l.google.com:19302","stun:stun1.l.google.com:19302"]}].concat(CFG.turn?[CFG.turn]:[])};
+const rid=()=>Math.random().toString(36).slice(2,10);
+const size=n=>n<1024?n+" B":n<1048576?(n/1024).toFixed(0)+" KB":n<1073741824?(n/1048576).toFixed(1)+" MB":(n/1073741824).toFixed(2)+" GB";
+let myId=localStorage.getItem("ffd-id");if(!myId){myId=rid()+rid();localStorage.setItem("ffd-id",myId)}
+function guess(){const u=navigator.userAgent;const os=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?(/Mobile/.test(u)?"Android phone":"Android tablet"):/Windows/.test(u)?"Windows PC":/Mac/.test(u)?"Mac":/Linux/.test(u)?"Linux PC":"Device";const br=/Edg\//.test(u)?"Edge":/Firefox/.test(u)?"Firefox":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"";return br&&!/phone|iPad|tablet/.test(os)?os+" · "+br:os}
+let myName=localStorage.getItem("ffd-name")||guess();
+const kindIcon=n=>/iPhone|Android phone/.test(n)?"📱":/iPad|tablet/.test(n)?"📲":/Mac|Windows|Linux/.test(n)?"💻":"🖥️";
+
+/* ---------- sign in ---------- */
+let mode="in";
+function setMode(m){mode=m;$("tin").classList.toggle("on",m==="in");$("tup").classList.toggle("on",m==="up");$("go").textContent=m==="in"?"Sign in":"Create account";$("pw").autocomplete=m==="in"?"current-password":"new-password";$("aerr").textContent=""}
+$("tin").onclick=()=>setMode("in");$("tup").onclick=()=>setMode("up");
+$("go").onclick=async()=>{
+  const email=$("em").value.trim(),password=$("pw").value;$("aerr").textContent="";
+  if(!/^\S+@\S+\.\S+$/.test(email)){$("aerr").textContent="Enter a valid email address.";return}
+  if(password.length<6){$("aerr").textContent="Password must be at least 6 characters.";return}
+  $("go").disabled=true;
+  try{
+    if(mode==="in"){const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+    else{const{data,error}=await sb.auth.signUp({email,password});if(error)throw error;
+      if(data.user&&data.user.identities&&data.user.identities.length===0)throw new Error("You already have an account. Please sign in.");
+      if(!data.session){$("aerr").style.color="var(--ok)";$("aerr").textContent="Check your email to confirm, then sign in.";$("go").disabled=false;return}}
+  }catch(e){$("aerr").style.color="";$("aerr").textContent=/Invalid login/i.test(e.message)?"That email or password is not right.":e.message||"Could not sign in."}
+  $("go").disabled=false;
+};
+const WIN=!!(window.chrome&&window.chrome.webview);
+if(WIN)window.chrome.webview.addEventListener("message",async e=>{if(typeof e.data!=="string")return;const q=new URLSearchParams(String(e.data));try{if(q.get("code")){const{error}=await sb.auth.exchangeCodeForSession(q.get("code"));if(error)throw error}else throw new Error(q.get("error_description")||"Google sign-in was cancelled.")}catch(x){$("aerr").style.color="";$("aerr").textContent=x.message||"Google sign-in failed."}});
+const NATIVE=(()=>{try{const c=window.top.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())}catch(e){return false}})();
+$("goog").onclick=async()=>{
+  if(WIN){$("aerr").textContent="";const{data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"http://127.0.0.1:53682/",skipBrowserRedirect:true}});
+    if(error||!data||!data.url){$("aerr").textContent=(error&&error.message)||"Could not start Google sign-in.";return}
+    window.chrome.webview.postMessage({t:"open",url:data.url});return}
+  if(!NATIVE){sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});return}
+  $("aerr").textContent="";
+  const{data,error}=await sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:"com.akdev.formatflow://auth",skipBrowserRedirect:true}});
+  if(error||!data||!data.url){$("aerr").textContent=(error&&error.message)||"Could not start Google sign-in.";return}
+  try{await window.top.Capacitor.Plugins.Browser.open({url:data.url})}catch(e){$("aerr").textContent="Could not open the browser."}
+};
+async function takeAuth(){
+  let u;try{u=window.top.__ffAuth;window.top.__ffAuth=null}catch(e){}
+  if(!u)return;
+  const q=new URLSearchParams(u.split(/[?#]/).slice(1).join("&"));
+  try{
+    if(q.get("access_token")&&q.get("refresh_token")){const{error}=await sb.auth.setSession({access_token:q.get("access_token"),refresh_token:q.get("refresh_token")});if(error)throw error}
+    else if(q.get("code")){const{error}=await sb.auth.exchangeCodeForSession(q.get("code"));if(error)throw error}
+    else throw new Error(q.get("error_description")||"Google sign-in was cancelled.");
+  }catch(e){$("aerr").style.color="";$("aerr").textContent=e.message||"Google sign-in failed."}
+}
+addEventListener("message",e=>{if(e.data&&e.data.ffAuthReady)takeAuth()});
+takeAuth();
+/* Inside FormatFlow (phone app or Windows app) the account comes from the main app: no second sign-in. */
+const wait=document.createElement("div");wait.id="wait";wait.textContent="Sign in to FormatFlow to use Drop.";wait.hidden=true;document.body.appendChild(wait);
+const useSess=async s=>{
+  if(s&&s.access_token){wait.hidden=true;try{await sb.auth.setSession({access_token:s.access_token,refresh_token:s.refresh_token||""})}catch(e){wait.hidden=false;wait.textContent="Could not connect: "+(e.message||e)}}
+  else{try{await stop()}catch(e){}$("app").hidden=true;wait.hidden=false}
+};
+if(EMB){const P=window.top.ffSB;P.auth.getSession().then(({data})=>useSess(data.session));P.auth.onAuthStateChange((ev,s)=>{if(ev!=="INITIAL_SESSION")useSess(s)})}
+if(WIN0)window.chrome.webview.addEventListener("message",e=>{const m=e.data;if(m&&m.t==="session")useSess({access_token:m.a,refresh_token:m.r})});
+
+$("forgot").onclick=async e=>{e.preventDefault();const email=$("em").value.trim();if(!/^\S+@\S+\.\S+$/.test(email)){$("aerr").textContent="Type your email above first.";return}
+  const{error}=await sb.auth.resetPasswordForEmail(email);$("aerr").style.color=error?"":"var(--ok)";$("aerr").textContent=error?error.message:"If that email has an account, a reset link is on its way."};
+$("out").onclick=async()=>{await stop();await sb.auth.signOut()};
+
+/* ---------- presence and signalling ---------- */
+let chan=null,uid=null,peers={},pending=[],xf={};
+async function start(user){
+  if(chan&&uid===user.id)return;await stop();uid=user.id;
+  $("auth").hidden=true;$("app").hidden=false;$("out").hidden=false;$("dn").value=myName;status("Connecting…");
+  chan=sb.channel("drop:"+uid,{config:{private:!!CFG.privateChannel,broadcast:{self:false},presence:{key:myId}}});
+  chan.on("presence",{event:"sync"},()=>{peers={};const st=chan.presenceState();for(const k in st){if(k===myId)continue;const p=st[k][st[k].length-1];if(p)peers[k]={id:k,name:String(p.name||"Device").slice(0,24)}}renderDevs()});
+  chan.on("broadcast",{event:"sig"},({payload})=>{if(payload&&payload.to===myId)onSig(payload)});
+  chan.subscribe(async s=>{
+    if(s==="SUBSCRIBED"){await chan.track({name:myName,t:Date.now()});status("Connected as "+esc(user.email||"you"),true);renderDevs()}
+    else if(s==="CHANNEL_ERROR"||s==="TIMED_OUT")status("Can't reach the service. Check your connection.");
+  });
+  const sh=new URLSearchParams(location.search).get("shared");if(sh){history.replaceState(null,"",location.pathname);loadShared()}
+}
+async function stop(){if(chan){try{await chan.untrack();await sb.removeChannel(chan)}catch(e){}}chan=null;uid=null;peers={};for(const k in xf)try{xf[k].pc.close()}catch(e){}xf={};renderDevs()}
+function status(t,ok){$("status").innerHTML=(ok?'<span class="dot"></span>':"")+t}
+const sig=(to,type,data,x)=>chan&&chan.send({type:"broadcast",event:"sig",payload:{to,from:myId,type,data,x}});
+$("sv").onclick=async()=>{const v=$("dn").value.trim().slice(0,24)||guess();myName=v;$("dn").value=v;localStorage.setItem("ffd-name",v);if(chan)await chan.track({name:v,t:Date.now()});$("sv").textContent="Saved";setTimeout(()=>$("sv").textContent="Save",1200)};
+sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user)start(s.user);else{$("auth").hidden=false;$("app").hidden=true;$("out").hidden=true}});
+sb.auth.getSession().then(({data})=>{if(data.session)start(data.session.user);else{$("auth").hidden=false}});
+
+/* ---------- choosing files ---------- */
+const zone=$("zone"),fi=$("fi");
+zone.onclick=()=>fi.click();zone.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();fi.click()}};
+fi.onchange=()=>{if(fi.files.length)choose([...fi.files]);fi.value=""};
+for(const el of[zone,document.body]){el.addEventListener("dragover",e=>{e.preventDefault()});}
+zone.addEventListener("dragenter",()=>zone.classList.add("over"));zone.addEventListener("dragleave",()=>zone.classList.remove("over"));
+zone.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();zone.classList.remove("over");const f=[...e.dataTransfer.files];if(f.length)choose(f)});
+document.body.addEventListener("drop",e=>e.preventDefault());
+function choose(files){pending=files;const ids=Object.keys(peers);if(ids.length===1){sendFiles(ids[0],files);pending=[]}renderDevs()}
+async function loadShared(){try{const c=await caches.open("ffd-share"),ks=await c.keys(),out=[];for(const k of ks){const r=await c.match(k);out.push(new File([await r.blob()],decodeURIComponent(r.headers.get("x-name")||"file"),{type:r.headers.get("content-type")||""}));await c.delete(k)}if(out.length)choose(out)}catch(e){}}
+
+function renderDevs(){
+  const ids=Object.keys(peers),box=$("devs");
+  $("pend").hidden=!pending.length;$("pend").textContent=pending.length?pending.length+" file"+(pending.length>1?"s":"")+" ready ("+size(pending.reduce((a,f)=>a+f.size,0))+"). Tap a device to send.":"";
+  if(!ids.length){box.innerHTML='<p class="hint" style="margin:14px 0 0">No other device yet. Open <b>FormatFlow Drop</b> on your other device and sign in with the same account. It appears here by itself.</p>';return}
+  box.innerHTML=ids.map(id=>'<div class="dev" data-id="'+id+'"><div class="ic">'+kindIcon(peers[id].name)+'</div><div class="nm"><b>'+esc(peers[id].name)+'</b><small>Online · drop files on me</small></div><button class="pri" data-send="'+id+'">'+(pending.length?"Send here":"Choose files")+'</button></div>').join("");
+}
+$("devs").addEventListener("click",e=>{const b=e.target.closest("[data-send]");if(!b)return;const id=b.dataset.send;if(pending.length){sendFiles(id,pending);pending=[];renderDevs()}else{const inp=document.createElement("input");inp.type="file";inp.multiple=true;inp.onchange=()=>{if(inp.files.length)sendFiles(id,[...inp.files])};inp.click()}});
+$("devs").addEventListener("dragover",e=>{const d=e.target.closest(".dev");if(d){e.preventDefault();d.classList.add("over")}});
+$("devs").addEventListener("dragleave",e=>{const d=e.target.closest(".dev");if(d)d.classList.remove("over")});
+$("devs").addEventListener("drop",e=>{const d=e.target.closest(".dev");if(!d)return;e.preventDefault();e.stopPropagation();d.classList.remove("over");const f=[...e.dataTransfer.files];if(f.length)sendFiles(d.dataset.id,f)});
+
+/* ---------- transfer ---------- */
+function mkPc(x,to){
+  const pc=new RTCPeerConnection(ICE);xf[x].pc=pc;xf[x].q=[];
+  pc.onicecandidate=e=>{if(e.candidate)sig(to,"ice",e.candidate.toJSON(),x)};
+  pc.onconnectionstatechange=()=>{if(["failed","disconnected"].includes(pc.connectionState)&&xf[x]&&!xf[x].done)fail(x,"The connection dropped.")};
+  return pc;
+}
+function fail(x,msg){const t=xf[x];if(!t||t.done)return;t.done=true;setRow(x,msg,null,true);try{t.pc.close()}catch(e){}}
+function row(id,html){let r=document.getElementById(id);if(!r){r=document.createElement("div");r.className="item";r.id=id;(id[0]==="s"?$("tl"):$("rl")).prepend(r);(id[0]==="s"?$("tc"):$("rc")).hidden=false}r.innerHTML=html;return r}
+function setRow(x,text,pct,bad){const t=xf[x],id=(t.role==="s"?"s":"r")+x;row(id,'<div class="t"><div><b>'+esc(t.label||"Transfer")+'</b><br><small style="'+(bad?"color:var(--red)":"")+'">'+text+'</small></div></div>'+(pct!=null?'<div class="prog"><i style="width:'+pct+'%"></i></div>':""))}
+
+async function sendFiles(to,files){
+  if(!chan||!peers[to]){alert("That device is no longer online.");return}
+  const x=rid();xf[x]={role:"s",label:files.length===1?files[0].name:files.length+" files",to,done:false};
+  setRow(x,"Waiting for "+esc(peers[to].name)+" to accept…",0);
+  const pc=mkPc(x,to),dc=pc.createDataChannel("f");dc.binaryType="arraybuffer";xf[x].dc=dc;
+  dc.bufferedAmountLowThreshold=4<<20;
+  let accepted=null;
+  dc.onopen=()=>dc.send(JSON.stringify({t:"offer",from:myName,files:files.map(f=>({name:f.name,size:f.size,type:f.type}))}));
+  dc.onmessage=async e=>{
+    if(typeof e.data!=="string")return;const m=JSON.parse(e.data);
+    if(m.t==="decline")return fail(x,"Declined by "+esc(peers[to]?peers[to].name:"the other device"));
+    if(m.t==="accept"){
+      try{
+        const total=files.reduce((a,f)=>a+f.size,0),chunk=Math.min(262144,pc.sctp&&pc.sctp.maxMessageSize?pc.sctp.maxMessageSize:16384),BLK=4*1048576,HIGH=8*1048576;let sent=0,lastUi=0,T0=performance.now();
+        for(let i=0;i<files.length;i++){
+          const f=files[i];dc.send(JSON.stringify({t:"start",i,name:f.name,size:f.size,type:f.type}));
+          let next=f.slice(0,BLK).arrayBuffer();
+          for(let o=0;o<f.size;o+=BLK){
+            if(xf[x].done)return;
+            const blk=await next;if(o+BLK<f.size)next=f.slice(o+BLK,o+2*BLK).arrayBuffer();   // read the next block while this one is sent
+            for(let p=0;p<blk.byteLength;p+=chunk){
+              if(dc.bufferedAmount>HIGH)await new Promise(r=>{dc.onbufferedamountlow=()=>{dc.onbufferedamountlow=null;r()}});
+              dc.send(new Uint8Array(blk,p,Math.min(chunk,blk.byteLength-p)));
+            }
+            sent+=blk.byteLength;const now=performance.now();if(now-lastUi>250){lastUi=now;setRow(x,"Sending "+size(sent)+" of "+size(total)+" · "+size(sent/((now-T0)/1000))+"/s",total?Math.round(sent/total*100):100)}
+          }
+          dc.send(JSON.stringify({t:"end",i}));
+        }
+        dc.send(JSON.stringify({t:"done"}));
+        while(dc.bufferedAmount>0)await new Promise(r=>setTimeout(r,100));
+        xf[x].done=true;setRow(x,"Sent to "+esc(peers[to]?peers[to].name:"the other device")+" ✓",100);setTimeout(()=>{try{pc.close()}catch(e){}},1500);
+      }catch(err){fail(x,"Sending stopped.")}
+    }
+  };
+  pc.createOffer().then(o=>pc.setLocalDescription(o)).then(()=>sig(to,"offer",pc.localDescription.toJSON(),x)).catch(()=>fail(x,"Could not start the connection."));
+}
+
+async function onSig(m){
+  const x=m.x;
+  if(m.type==="offer"){
+    xf[x]={role:"r",label:"Incoming files",from:m.from,done:false,files:[],cur:null};
+    const pc=mkPc(x,m.from);
+    pc.ondatachannel=e=>{const dc=e.channel;dc.binaryType="arraybuffer";xf[x].dc=dc;dc.onmessage=ev=>recv(x,ev.data)};
+    await pc.setRemoteDescription(m.data);
+    for(const c of xf[x].q)pc.addIceCandidate(c).catch(()=>{});xf[x].q=[];
+    const a=await pc.createAnswer();await pc.setLocalDescription(a);sig(m.from,"answer",pc.localDescription.toJSON(),x);
+  }else if(m.type==="answer"&&xf[x]&&xf[x].pc){await xf[x].pc.setRemoteDescription(m.data);for(const c of xf[x].q)xf[x].pc.addIceCandidate(c).catch(()=>{});xf[x].q=[]}
+  else if(m.type==="ice"&&xf[x]){const pc=xf[x].pc;if(pc&&pc.remoteDescription)pc.addIceCandidate(m.data).catch(()=>{});else xf[x].q.push(m.data)}
+}
+
+function recv(x,d){
+  const t=xf[x];if(!t)return;
+  if(typeof d!=="string"){if(t.cur){t.cur.parts.push(d);t.cur.got+=d.byteLength;t.got=(t.got||0)+d.byteLength;const nw=performance.now();if(nw-(t.ui||0)>250){t.ui=nw;if(!t.t0)t.t0=nw;setRow(x,"Receiving "+esc(t.cur.name)+" · "+size(t.got)+" of "+size(t.total)+" · "+size(t.got/Math.max(.001,(nw-t.t0)/1000))+"/s",t.total?Math.round(t.got/t.total*100):100)}}return}
+  const m=JSON.parse(d);
+  if(m.t==="offer"){
+    t.total=m.files.reduce((a,f)=>a+f.size,0);t.label=m.files.length===1?m.files[0].name:m.files.length+" files";
+    $("at").textContent=(m.from||"A device")+" wants to send you "+(m.files.length===1?"a file":m.files.length+" files");
+    $("ab").innerHTML=m.files.slice(0,5).map(f=>esc(f.name)+" <small>("+size(f.size)+")</small>").join("<br>")+(m.files.length>5?"<br>…and "+(m.files.length-5)+" more":"");
+    $("ask").hidden=false;
+    $("yes").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"accept"}));setRow(x,"Starting…",0)};
+    $("no").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"decline"}));t.done=true;try{t.pc.close()}catch(e){}};
+  }else if(m.t==="start"){t.cur={name:m.name,type:m.type||"application/octet-stream",parts:[],got:0}}
+  else if(m.t==="end"){const c=t.cur;t.cur=null;const url=URL.createObjectURL(new Blob(c.parts,{type:c.type}));
+    const id="r"+x+"-"+rid();row(id,'<div class="t"><div><b>'+esc(c.name)+'</b><br><small>'+size(c.got)+'</small></div><a href="'+url+'" download="'+esc(c.name)+'"><button class="pri">Download</button></a></div>');
+    const old=document.getElementById("r"+x);if(old)old.remove()}
+  else if(m.t==="done"){t.done=true;try{t.pc.close()}catch(e){}}
+}
+
+</script>
+</body>
+</html>

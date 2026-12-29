@@ -3,7 +3,11 @@
   "appName": "FormatFlow",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://ak-dev-studio.github.io/formatflow/app/",
+    "androidScheme": "https",
+    "allowNavigation": [
+      "ak-dev-studio.github.io"
+    ]
   },
   "backgroundColor": "#0a1230"
 }
