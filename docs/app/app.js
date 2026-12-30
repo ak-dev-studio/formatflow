@@ -69,12 +69,12 @@ const I = {
 };
 const CH = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const TABS = { drop: ["FormatFlow Drop", "drop/index.html"], tax: ["Advance tax", "tools/advtax.html"] };
-const APP_VERSION = "1.8";
+const APP_VERSION = "1.9";
 const frames = {};
-const TITLES = { img: "Images to PDF", merge: "Merge PDFs", comp: "Compress PDF", pages: "Pages", photo: "Photo & signature" };
+const TITLES = { img: "Images to PDF", merge: "Merge PDFs", comp: "Compress PDF", pages: "Pages", photo: "Photo & signature", profile: "Profile" };
 function chrome(title, back) {
   $("#ttl").innerHTML = title || "Format<span>Flow</span>";
-  $("#bk").hidden = !back; $("#lg").hidden = !!back;
+  $("#bk").hidden = !back; $("#lg").hidden = !!back; $("#pf").hidden = !!back;
 }
 function activeTab(t) { document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); }
 function showApp(on) { app.hidden = !on; for (const k in frames) frames[k].hidden = on || frames[k]._k !== showApp.cur; }
@@ -100,14 +100,24 @@ function home() {
     ${T("drop", "FormatFlow Drop", "Send files between your phone, PC and browser", "t:drop")}
     ${T("tax", "Advance tax", "FY 2026-27 amount and instalments", "t:tax")}
   </div>
-  <div class="acct"><span id="who"></span><button id="snd"></button><button id="so">Sign out</button></div>
   <div class="hint" style="text-align:center;margin-bottom:8px">FormatFlow ${APP_VERSION}</div>`;
 
   app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { ffSound.select(); const g = b.dataset.go; g.startsWith("t:") ? goTab(g.slice(2)) : go(g); });
-  ffSB.auth.getSession().then(({ data }) => { const w = $("#who"); if (w) w.textContent = data.session ? "Signed in as " + data.session.user.email : ""; });
-  const sn = $("#snd"); const sl = () => sn.textContent = ffSound.on() ? "Sounds on" : "Sounds off"; sl(); sn.onclick = () => { ffSound.set(!ffSound.on()); sl(); ffSound.select(); };
-  $("#so").onclick = () => ffSB.auth.signOut();
   app.scrollTop = 0;
+}
+/* Profile: name, email, sounds, version, sign out */
+async function profileTool() {
+  app.innerHTML = `<div class="pfhead"><div class="av" id="av">?</div><div><h2 id="pn" style="margin:0;font-size:21px">…</h2><div class="hint" id="pe" style="margin:2px 0 0"></div></div></div>
+  <div class="card"><div class="kv"><span>Name</span><b id="kn"></b></div><div class="kv"><span>Email</span><b id="ke"></b></div><div class="kv"><span>App version</span><b>${APP_VERSION}</b></div></div>
+  <div class="card"><label for="nm">Your name</label><input id="nm" type="text" autocomplete="name" placeholder="What should we call you?"><button class="pri" id="sv" style="width:100%;margin-top:10px">Save name</button><p class="hint" id="ms" style="margin:8px 0 0"></p></div>
+  <div class="card"><div class="kv"><span>Sounds</span><button id="snd"></button></div></div>
+  <button id="so" style="width:100%;margin-top:6px">Sign out</button>`;
+  const { data } = await ffSB.auth.getSession(), u = data.session && data.session.user; if (!u) return;
+  const md = u.user_metadata || {}, show = n => { const nm = (n || "").trim(); $("#pn").textContent = nm || "No name yet"; $("#kn").textContent = nm || "Not set"; $("#av").textContent = (nm || u.email || "?")[0].toUpperCase(); };
+  $("#pe").textContent = u.email; $("#ke").textContent = u.email; $("#nm").value = md.full_name || md.name || ""; show($("#nm").value);
+  $("#sv").onclick = async () => { const n = $("#nm").value.trim(), m = $("#ms"); m.textContent = "Saving…"; const { error } = await ffSB.auth.updateUser({ data: { full_name: n } }); m.textContent = error ? "Could not save. Check your connection." : "Saved."; if (!error) { show(n); ffSound.select(); } };
+  const sn = $("#snd"); const sl = () => sn.textContent = ffSound.on() ? "On" : "Off"; sl(); sn.onclick = () => { ffSound.set(!ffSound.on()); sl(); ffSound.select(); };
+  $("#so").onclick = () => ffSB.auth.signOut();
 }
 /* Photo and signature for portals: exact pixel size and a maximum file size */
 function photoTool() {
@@ -145,12 +155,13 @@ function photoTool() {
   };
 }
 
-const TOOLS = { img: imagesTool, merge: mergeTool, comp: compressTool, pages: pagesTool, photo: photoTool };
+const TOOLS = { img: imagesTool, merge: mergeTool, comp: compressTool, pages: pagesTool, photo: photoTool, profile: profileTool };
 function go(t) { history.pushState({ t }, ""); runTool(t); }
 function runTool(t) { showApp.cur = null; activeTab("home"); chrome(TITLES[t], true); showApp(true); TOOLS[t](); app.scrollTop = 0; }
 function goTab(t) { history.pushState({ tab: t }, ""); tab(t); }
 addEventListener("popstate", () => { const s = history.state || {}; s.t ? runTool(s.t) : s.tab ? tab(s.tab) : tab("home"); });
 $("#bk").onclick = () => history.back();
+$("#pf").onclick = () => { ffSound.select(); go("profile"); };
 document.querySelectorAll("#nav button").forEach(b => b.onclick = () => { const t = b.dataset.tab; if (t === "home") { history.state && (history.state.t || history.state.tab) ? history.pushState({}, "") : 0; tab("home"); } else goTab(t); });
 function shell(title, sub) {
   app.innerHTML = `<p class="sub" style="margin:2px 0 14px">${sub}</p><div id="body"></div>`;
