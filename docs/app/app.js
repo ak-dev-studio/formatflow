@@ -404,8 +404,7 @@ function sendToDrop() {
 }
 addEventListener("message", e => {
   if (!(e.data && e.data.ffSent) || !shareActive) return;
-  ffSound.done(); const o = document.createElement("div"); o.className = "sentok"; o.innerHTML = "<div>✓</div><b>Sent</b>"; document.body.appendChild(o);
-  setTimeout(closeShare, 1400);
+  setTimeout(closeShare, 2800);
 });
 function shareMode(s) {
   shareActive = true; const sp = $("#splash"); if (sp) sp.remove();

@@ -56,7 +56,43 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
 .modal .card{background:var(--bg);width:min(440px,100%);margin:0}
 .hint{color:var(--mute);font-size:13px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:6px}
-.embedded #auth,.embedded #out{display:none!important}#wait{padding:40px 20px;text-align:center;color:var(--mute,#888)}</style>
+.embedded #auth,.embedded #out{display:none!important}#wait{padding:40px 20px;text-align:center;color:var(--mute,#888)}
+/* Transfer stage */
+#stage{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 20%,#1b2a66 0%,#0a1230 62%,#070c22 100%);color:#eef1fb;opacity:0;pointer-events:none;transition:opacity .35s}
+#stage.show{opacity:1;pointer-events:auto}
+#stx{position:absolute;top:12px;right:12px;width:44px;min-height:44px;padding:0;border-radius:50%;border:1px solid #ffffff30;color:#fff;background:#ffffff14;font-size:18px}
+.sg{text-align:center;width:100%;padding:0 18px;box-sizing:border-box}
+.sttl{font:700 20px "Red Hat Text",sans-serif;margin-bottom:2px}.sfile{color:#a8b2d6;font-size:14px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbox{height:210px;display:flex;align-items:center;justify-content:center}
+.strack{position:relative;width:340px;height:200px;flex:none;transform:scale(var(--k,1))}
+.strack svg.arc{position:absolute;inset:0;width:340px;height:200px;overflow:visible}
+.arc path{fill:none;stroke:#7d93ff;stroke-width:2.5;stroke-linecap:round;stroke-dasharray:3 9;opacity:.55;animation:sflow 1.1s linear infinite}
+@keyframes sflow{to{stroke-dashoffset:-24}}
+.sdev{position:absolute;top:100px;width:76px;height:76px;margin-top:0;border-radius:24px;background:linear-gradient(145deg,#26357d,#16224f);border:1px solid #ffffff2a;display:grid;place-items:center;font-size:34px;box-shadow:0 10px 30px #0008}
+.sdev.a{left:14px}.sdev.b{right:14px}
+.sdev b{position:absolute;top:84px;left:50%;transform:translateX(-50%);width:110px;font:600 12px "Red Hat Text",sans-serif;color:#c9d2f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sdev i{position:absolute;inset:-2px;border-radius:26px;border:2px solid #7d93ff;opacity:0}
+.stage-conn .sdev.a i,.stage-go .sdev.a i{animation:spulse 1.6s ease-out infinite}
+.stage-go .sdev.b i{animation:spulse 1.6s .8s ease-out infinite}
+@keyframes spulse{0%{transform:scale(.96);opacity:.8}100%{transform:scale(1.55);opacity:0}}
+.schip{position:absolute;left:0;top:0;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:15px;background:linear-gradient(135deg,#4f7bff,#8b5cf6);display:grid;place-items:center;font-size:22px;box-shadow:0 8px 24px #4f7bff77;transition:transform .35s linear,opacity .4s,scale .5s;z-index:3}
+.schip svg{position:absolute;inset:-7px;width:62px;height:62px;transform:rotate(-90deg)}
+.schip circle{fill:none;stroke-width:3;stroke-linecap:round}.schip .t{stroke:#ffffff25}.schip .p{stroke:#fff;stroke-dasharray:176;stroke-dashoffset:176;transition:stroke-dashoffset .3s linear}
+.stage-conn .schip{animation:sbob 1.2s ease-in-out infinite}@keyframes sbob{50%{scale:1.14}}
+.spk{position:absolute;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:#9db4ff;pointer-events:none;z-index:2}
+.sbar{height:6px;border-radius:6px;background:#ffffff1c;width:min(300px,80%);margin:2px auto 12px;overflow:hidden}.sbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f7bff,#8b5cf6);border-radius:6px;transition:width .3s linear}
+.sst{color:#c9d2f5;font-size:15px;min-height:22px}
+.stage-ok .schip{opacity:0;scale:.2}
+.stage-ok .sdev.b{animation:sbump .6s ease-out}@keyframes sbump{40%{transform:scale(1.18)}}
+.sok{position:absolute;right:14px;top:100px;width:76px;height:76px;display:none;place-items:center;z-index:4}
+.stage-ok .sok{display:grid}
+.sok svg{width:76px;height:76px}.sok circle{fill:#16c47f;stroke:none;transform-origin:center;animation:spop .45s cubic-bezier(.2,1.6,.4,1) both}.sok path{fill:none;stroke:#fff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:sdraw .4s .3s ease-out forwards}
+@keyframes spop{from{transform:scale(0)}}@keyframes sdraw{to{stroke-dashoffset:0}}
+.sburst{position:absolute;right:14px;top:100px;width:76px;height:76px;border-radius:50%;border:3px solid #16c47f;opacity:0;pointer-events:none}
+.stage-ok .sburst{animation:sburst .9s ease-out}@keyframes sburst{0%{transform:scale(.8);opacity:.9}100%{transform:scale(2.6);opacity:0}}
+.stage-bad .schip{background:linear-gradient(135deg,#ef4444,#b91c1c);box-shadow:0 8px 24px #ef444466}.stage-bad .sst{color:#ffb4b4}.stage-bad .arc path{stroke:#ef4444;animation:none}
+.item.new{border-color:var(--blue)}#clr{min-height:32px;font-size:13px;padding:0 10px;margin-left:8px;float:right}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -92,12 +128,22 @@ label{display:block;font-size:14px;font-weight:500;margin:12px 0 4px}
    <div id="devs"></div>
   </section>
 
-  <section class="card" id="rc" hidden><h2>Received</h2><div id="rl"></div></section>
+  <section class="card" id="rc" hidden><h2>Received <button id="clr">Clear</button></h2><div id="rl"></div></section>
   <section class="card" id="tc" hidden><h2>Sending</h2><div id="tl"></div></section>
   <p class="hint">Both devices need to be open at the same time. Nothing is stored on a server.</p>
  </div>
 </div>
 
+<div id="stage" hidden><button id="stx" aria-label="Close">✕</button><div class="sg">
+ <div class="sttl" id="stt"></div><div class="sfile" id="sfl"></div>
+ <div class="sbox"><div class="strack" id="str">
+  <svg class="arc" viewBox="0 0 340 200"><path d="M52 96 Q170 -70 288 96"/></svg>
+  <div class="sdev a"><i></i><span id="sia">📱</span><b id="sna"></b></div>
+  <div class="sdev b"><i></i><span id="sib">💻</span><b id="snb"></b></div>
+  <div class="sburst"></div><div class="sok"><svg viewBox="0 0 76 76"><circle cx="38" cy="38" r="30"/><path d="M25 39l9 9 18-19"/></svg></div>
+  <div class="schip" id="sc"><svg viewBox="0 0 62 62"><circle class="t" cx="31" cy="31" r="28"/><circle class="p" id="scp" cx="31" cy="31" r="28"/></svg><span id="sci">📄</span></div>
+ </div></div>
+ <div class="sbar"><i id="sbi"></i></div><div class="sst" id="sst"></div></div></div>
 <div class="modal" id="ask" hidden><div class="card">
  <h2 id="at"></h2><p id="ab" style="color:var(--mute)"></p>
  <div class="row"><button class="pri" id="yes">Accept</button><button class="bad" id="no">Decline</button></div>
@@ -232,19 +278,59 @@ function mkPc(x,to){
   return pc;
 }
 function fail(x,msg){const t=xf[x];if(!t||t.done)return;t.done=true;setRow(x,msg,null,true);try{t.pc.close()}catch(e){}}
-function row(id,html){let r=document.getElementById(id);if(!r){r=document.createElement("div");r.className="item";r.id=id;(id[0]==="s"?$("tl"):$("rl")).prepend(r);(id[0]==="s"?$("tc"):$("rc")).hidden=false}r.innerHTML=html;return r}
-function setRow(x,text,pct,bad){const t=xf[x],id=(t.role==="s"?"s":"r")+x;row(id,'<div class="t"><div><b>'+esc(t.label||"Transfer")+'</b><br><small style="'+(bad?"color:var(--red)":"")+'">'+text+'</small></div></div>'+(pct!=null?'<div class="prog"><i style="width:'+pct+'%"></i></div>':""))}
+
+/* Transfer stage: a file flies from one device to the other */
+const ST={x:null,t:0,sp:0,hide:0};
+const stEl=()=>document.getElementById("stage");
+function stPos(t){const A=[52,96],C=[170,-70],B=[288,96],u=1-t;return[u*u*A[0]+2*u*t*C[0]+t*t*B[0],u*u*A[1]+2*u*t*C[1]+t*t*B[1]]}
+function stMove(t){ST.t=t;const p=stPos(t),c=document.getElementById("sc");c.style.transform="translate("+p[0]+"px,"+p[1]+"px)"}
+function stSound(k){try{if(window.parent!==window&&parent.ffSound)parent.ffSound[k]()}catch(e){}}
+function stageOpen(x,role,peer,label){
+  const s=stEl();clearTimeout(ST.hide);ST.x=x;
+  const me=(typeof myName!=="undefined"&&myName)||"This device",a=role==="s"?me:peer,b=role==="s"?peer:me;
+  document.getElementById("sia").textContent=kindIcon(a);document.getElementById("sib").textContent=kindIcon(b);
+  document.getElementById("sna").textContent=a;document.getElementById("snb").textContent=b;
+  document.getElementById("stt").textContent=role==="s"?"Sending to "+peer:"Receiving from "+peer;
+  document.getElementById("sfl").textContent=label||"";document.getElementById("sst").textContent="Connecting…";
+  document.getElementById("sbi").style.width="0";document.getElementById("scp").style.strokeDashoffset=176;
+  s.style.setProperty("--k",Math.min(1.25,Math.max(.7,innerWidth/380)));
+  s.className="stage-conn";stMove(0);s.hidden=false;void s.offsetWidth;s.classList.add("show");stSound("whoosh");
+}
+function stageProg(pct,text){
+  const s=stEl();if(!s.classList.contains("show")||s.classList.contains("stage-ok"))return;
+  s.classList.remove("stage-conn");s.classList.add("stage-go");
+  stMove(pct/100);document.getElementById("sbi").style.width=pct+"%";document.getElementById("scp").style.strokeDashoffset=176*(1-pct/100);
+  document.getElementById("sst").textContent=text;
+  const n=performance.now();if(n-ST.sp>90){ST.sp=n;const p=stPos(ST.t),d=document.createElement("i");d.className="spk";d.style.left=p[0]+"px";d.style.top=p[1]+"px";document.getElementById("str").appendChild(d);
+    d.animate([{transform:"translate(0,0) scale(1)",opacity:.9},{transform:"translate("+(Math.random()*30-15)+"px,"+(10+Math.random()*24)+"px) scale(.1)",opacity:0}],{duration:700,easing:"ease-out"}).onfinish=()=>d.remove()}
+}
+function stageDone(text){
+  const s=stEl();stMove(1);document.getElementById("sbi").style.width="100%";document.getElementById("scp").style.strokeDashoffset=0;
+  setTimeout(()=>{s.classList.remove("stage-go","stage-conn");s.classList.add("stage-ok");document.getElementById("sst").textContent=text;document.getElementById("stt").textContent="Done";stSound("done")},380);
+  ST.hide=setTimeout(stageClose,3200);
+}
+function stageFail(text){const s=stEl();if(!s.classList.contains("show"))return;s.classList.remove("stage-go","stage-conn");s.classList.add("stage-bad");document.getElementById("sst").textContent=text;document.getElementById("stt").textContent="Not sent";stSound("fail")}
+function stageClose(){const s=stEl();clearTimeout(ST.hide);s.classList.remove("show");setTimeout(()=>{if(!s.classList.contains("show"))s.hidden=true},400)}
+document.addEventListener("click",e=>{if(e.target.id==="stx")stageClose();if(e.target.id==="clr"){$("rl").innerHTML="";$("rc").hidden=true}});
+function delivered(x,conf){
+  const t=xf[x];if(!t||t.ok)return;t.ok=true;clearTimeout(t.ackT);const nm=peers[t.to]?peers[t.to].name:"the other device";
+  setRow(x,(conf?"Delivered to ":"Sent to ")+esc(nm)+" ✓",100);if(ST.x===x)stageDone((conf?"Delivered to ":"Sent to ")+nm);
+  try{if(window.parent!==window)parent.postMessage({ffSent:1},"*")}catch(e){}setTimeout(()=>{try{t.pc.close()}catch(e){}},1500);
+}
+function row(id,html){let r=document.getElementById(id);if(!r){r=document.createElement("div");r.className="item new";r.id=id;const L=id[0]==="s"?$("tl"):$("rl");L.querySelectorAll(".new").forEach(n=>n.classList.remove("new"));L.prepend(r);while(L.children.length>3)L.lastChild.remove();(id[0]==="s"?$("tc"):$("rc")).hidden=false}r.innerHTML=html;return r}
+function setRow(x,text,pct,bad){const t=xf[x];if(ST.x===x){if(bad)stageFail(text);else if(pct!=null&&pct>0&&!t.ok)stageProg(pct,text)}const id=(t.role==="s"?"s":"r")+x;row(id,'<div class="t"><div><b>'+esc(t.label||"Transfer")+'</b><br><small style="'+(bad?"color:var(--red)":"")+'">'+text+'</small></div></div>'+(pct!=null?'<div class="prog"><i style="width:'+pct+'%"></i></div>':""))}
 
 async function sendFiles(to,files){
   if(!chan||!peers[to]){alert("That device is no longer online.");return}
   const x=rid();xf[x]={role:"s",label:files.length===1?files[0].name:files.length+" files",to,done:false};
-  setRow(x,"Waiting for "+esc(peers[to].name)+" to accept…",0);
+  setRow(x,"Waiting for "+esc(peers[to].name)+" to accept…",0);stageOpen(x,"s",peers[to].name,xf[x].label);
   const pc=mkPc(x,to),dc=pc.createDataChannel("f");dc.binaryType="arraybuffer";xf[x].dc=dc;
   dc.bufferedAmountLowThreshold=4<<20;
   let accepted=null;
   dc.onopen=()=>dc.send(JSON.stringify({t:"offer",from:myName,files:files.map(f=>({name:f.name,size:f.size,type:f.type}))}));
   dc.onmessage=async e=>{
     if(typeof e.data!=="string")return;const m=JSON.parse(e.data);
+    if(m.t==="ack")return delivered(x,true);
     if(m.t==="decline")return fail(x,"Declined by "+esc(peers[to]?peers[to].name:"the other device"));
     if(m.t==="accept"){
       try{
@@ -265,7 +351,7 @@ async function sendFiles(to,files){
         }
         dc.send(JSON.stringify({t:"done"}));
         while(dc.bufferedAmount>0)await new Promise(r=>setTimeout(r,100));
-        xf[x].done=true;setRow(x,"Sent to "+esc(peers[to]?peers[to].name:"the other device")+" ✓",100);try{if(window.parent!==window)parent.postMessage({ffSent:1},"*")}catch(e){}setTimeout(()=>{try{pc.close()}catch(e){}},1500);
+        xf[x].done=true;setRow(x,"Sent · waiting for "+esc(peers[to]?peers[to].name:"the other device")+" to confirm…",100);xf[x].ackT=setTimeout(()=>delivered(x,false),6000);
       }catch(err){fail(x,"Sending stopped.")}
     }
   };
@@ -294,15 +380,15 @@ function recv(x,d){
     $("at").textContent=(m.from||"A device")+" wants to send you "+(m.files.length===1?"a file":m.files.length+" files");
     $("ab").innerHTML=m.files.slice(0,5).map(f=>esc(f.name)+" <small>("+size(f.size)+")</small>").join("<br>")+(m.files.length>5?"<br>…and "+(m.files.length-5)+" more":"");
     t.from=m.from||"another device";
-    if(WIN0){t.dc.send(JSON.stringify({t:"accept"}));setRow(x,"Starting…",0);try{window.chrome.webview.postMessage({t:"incoming",from:t.from,label:t.label})}catch(e){}}   // your own devices: no extra tap on the PC
+    if(WIN0){t.dc.send(JSON.stringify({t:"accept"}));stageOpen(x,"r",t.from,t.label);setRow(x,"Starting…",0);try{window.chrome.webview.postMessage({t:"incoming",from:t.from,label:t.label})}catch(e){}}   // your own devices: no extra tap on the PC
     else $("ask").hidden=false;
-    $("yes").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"accept"}));setRow(x,"Starting…",0)};
+    $("yes").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"accept"}));stageOpen(x,"r",t.from,t.label);setRow(x,"Starting…",0)};
     $("no").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"decline"}));t.done=true;try{t.pc.close()}catch(e){}};
   }else if(m.t==="start"){t.cur={name:m.name,type:m.type||"application/octet-stream",parts:[],got:0}}
   else if(m.t==="end"){const c=t.cur;t.cur=null;const url=URL.createObjectURL(new Blob(c.parts,{type:c.type}));
-    const id="r"+x+"-"+rid();row(id,'<div class="t"><div><b>'+esc(c.name)+'</b><br><small>'+size(c.got)+'</small></div><a href="'+url+'" download="'+esc(c.name)+'"><button class="pri">Download</button></a></div>');
+    const id="r"+x+"-"+rid();row(id,'<div class="t"><div><b>'+esc(c.name)+'</b><br><small>'+size(c.got)+'</small></div>'+(WIN0?'<small>Saved in Downloads ✓</small>':'<a href="'+url+'" download="'+esc(c.name)+'"><button class="pri">Download</button></a>')+'</div>');
     const old=document.getElementById("r"+x);if(old)old.remove();if(WIN0){const a=document.createElement("a");a.href=url;a.download=c.name;document.body.appendChild(a);a.click();a.remove()}}
-  else if(m.t==="done"){t.done=true;try{t.pc.close()}catch(e){}}
+  else if(m.t==="done"){t.done=true;t.ok=true;try{t.dc.send(JSON.stringify({t:"ack"}))}catch(e){}if(ST.x===x)stageDone("Received from "+t.from);setTimeout(()=>{try{t.pc.close()}catch(e){}},2500)}
 }
 
 </script>
