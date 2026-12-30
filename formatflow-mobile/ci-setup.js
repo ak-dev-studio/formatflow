@@ -35,6 +35,96 @@ public class DropShareActivity extends SendIntentActivity {
 }
 `);
 }
+// Direct save to the Downloads folder (and Open) for files received in Drop
+{
+  const jd = "android/app/src/main/java/com/akdev/formatflow"; fs.mkdirSync(jd, { recursive: true });
+  fs.writeFileSync(path.join(jd, "DownloadSaver.java"), `package com.akdev.formatflow;
+
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
+
+@CapacitorPlugin(name = "DownloadSaver")
+public class DownloadSaver extends Plugin {
+    @PluginMethod
+    public void save(PluginCall call) {
+        String name = call.getString("name", "file");
+        String mime = call.getString("mime", "application/octet-stream");
+        String data = call.getString("data");
+        if (data == null) { call.reject("No data"); return; }
+        try {
+            byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+            String uri;
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentResolver r = getContext().getContentResolver();
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                Uri u = r.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new Exception("Could not create the file");
+                try (OutputStream o = r.openOutputStream(u)) { o.write(bytes); }
+                uri = u.toString();
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                dir.mkdirs();
+                File f = new File(dir, name);
+                int i = 2;
+                while (f.exists()) { f = new File(dir, i + "_" + name); i++; }
+                try (FileOutputStream o = new FileOutputStream(f)) { o.write(bytes); }
+                uri = Uri.fromFile(f).toString();
+            }
+            JSObject ret = new JSObject();
+            ret.put("uri", uri);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+
+    @PluginMethod
+    public void open(PluginCall call) {
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(Uri.parse(call.getString("uri", "")), call.getString("mime", "*/*"));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(Intent.createChooser(i, "Open with").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject(String.valueOf(e.getMessage()));
+        }
+    }
+}
+`);
+  fs.writeFileSync(path.join(jd, "MainActivity.java"), `package com.akdev.formatflow;
+
+import android.os.Bundle;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(DownloadSaver.class);
+        super.onCreate(savedInstanceState);
+    }
+}
+`);
+  let mm = fs.readFileSync(man, "utf8");
+  if (!mm.includes("maxSdkVersion")) { mm = mm.replace("<application", '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28"/>\n    <application'); fs.writeFileSync(man, mm); }
+}
 const st = path.join(res, "values/styles.xml");
 if (fs.existsSync(st)) {
   let s = fs.readFileSync(st, "utf8");

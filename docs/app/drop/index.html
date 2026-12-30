@@ -410,9 +410,9 @@ function recv(x,d){
     $("yes").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"accept"}));stageOpen(x,"r",t.from,t.label,size(t.total||0));setRow(x,"Starting…",0)};
     $("no").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"decline"}));t.done=true;try{t.pc.close()}catch(e){}};
   }else if(m.t==="start"){t.cur={name:m.name,type:m.type||"application/octet-stream",parts:[],got:0}}
-  else if(m.t==="end"){const c=t.cur;t.cur=null;const url=URL.createObjectURL(new Blob(c.parts,{type:c.type}));
+  else if(m.t==="end"){const c=t.cur;t.cur=null;const blob=new Blob(c.parts,{type:c.type}),url=URL.createObjectURL(blob);
     const id="r"+x+"-"+rid();row(id,'<div class="t"><div><b>'+esc(c.name)+'</b><br><small>'+size(c.got)+'</small></div>'+(WIN0?'<small>Saved in Downloads ✓</small>':'<a href="'+url+'" download="'+esc(c.name)+'"><button class="pri">Download</button></a>')+'</div>');
-    const old=document.getElementById("r"+x);if(old)old.remove();__got[id]={url,name:c.name};hostMsg({t:"got",id,name:c.name,from:t.from});if(WIN0){const a=document.createElement("a");a.href=url;a.download=c.name;document.body.appendChild(a);a.click();a.remove()}}
+    const old=document.getElementById("r"+x);if(old)old.remove();__got[id]={url,name:c.name,blob};hostMsg({t:"got",id,name:c.name,from:t.from});if(WIN0){const a=document.createElement("a");a.href=url;a.download=c.name;document.body.appendChild(a);a.click();a.remove()}}
   else if(m.t==="done"){t.done=true;t.ok=true;try{t.dc.send(JSON.stringify({t:"ack"}))}catch(e){}if(ST.x===x)stageDone("Received from "+t.from);setTimeout(()=>{try{t.pc.close()}catch(e){}},2500)}
 }
 

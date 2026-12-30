@@ -409,24 +409,37 @@ function sendToDrop() {
 
 /* A card for files coming in while you are not on the Drop screen */
 let dtTimer;
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+const dlPlugin = () => { const c = window.Capacitor; return c && c.isNativePlatform && c.isNativePlatform() ? (c.Plugins && c.Plugins.DownloadSaver) || (c.registerPlugin && c.registerPlugin("DownloadSaver")) : null; };
+async function autoSave(id) {   // straight into the Downloads folder, no share sheet
+  const P = dlPlugin(); if (!P) return null;
+  try { const g = frames.drop.contentWindow.__got[id], r = await P.save({ name: g.name, mime: g.blob.type || "application/octet-stream", data: await b64(g.blob) }); return { uri: r.uri, mime: g.blob.type || "*/*", P }; } catch (e) { return null; }
+}
 function dropToast(o) {
+  if (o.t === "got") { gotFile(o); return; }
   if (shareActive || showApp.cur === "drop") return;
-  let el = $("#dt");
-  if (!el) {
-    el = document.createElement("div"); el.id = "dt";
-    el.innerHTML = '<div class="dtx"><b></b><small></small><div class="dtb"><i></i></div><div class="dta"><button class="pri" id="dts">Save / Open</button></div></div><button id="dtc" aria-label="Close">✕</button>';
-    document.body.appendChild(el);
-    el.onclick = e => { if (e.target.closest("#dts,#dtc")) return; el.classList.remove("show"); goTab("drop"); };
-    $("#dtc").onclick = () => el.classList.remove("show");
-    $("#dts").onclick = () => { try { frames.drop.contentWindow.ffSaveGot(el._id); } catch (e) {} el.classList.remove("show"); };
-  }
-  clearTimeout(dtTimer); const b = $("b", el), s = $("small", el), bar = $("i", el), act = $(".dta", el);
-  if (o.t === "incoming" || o.t === "progress") {
-    b.textContent = "Receiving from " + (o.from || "your PC"); s.textContent = (o.label || "a file") + (o.pct ? "  ·  " + o.pct + "%" : ""); bar.style.width = (o.pct || 3) + "%"; act.hidden = true; el.classList.remove("ok"); el.classList.add("show");
-  } else if (o.t === "got") {
-    el._id = o.id; b.textContent = "Received " + o.name; s.textContent = "Tap Save / Open to keep it"; bar.style.width = "100%"; act.hidden = false; el.classList.add("show", "ok"); ffSound.done();
-    dtTimer = setTimeout(() => el.classList.remove("show"), 25000);
-  }
+  const el = toastEl(); clearTimeout(dtTimer); const b = $("b", el), s = $("small", el), bar = $("i", el);
+  b.textContent = "Receiving from " + (o.from || "your PC"); s.textContent = (o.label || "a file") + (o.pct ? "  ·  " + o.pct + "%" : ""); bar.style.width = (o.pct || 3) + "%"; $(".dta", el).hidden = true; el.classList.remove("ok"); el.classList.add("show");
+}
+function toastEl() {
+  let el = $("#dt"); if (el) return el;
+  el = document.createElement("div"); el.id = "dt";
+  el.innerHTML = '<div class="dtx"><b></b><small></small><div class="dtb"><i></i></div><div class="dta"><button class="pri" id="dts">Save / Open</button></div></div><button id="dtc" aria-label="Close">✕</button>';
+  document.body.appendChild(el);
+  el.onclick = e => { if (e.target.closest("#dts,#dtc")) return; el.classList.remove("show"); goTab("drop"); };
+  $("#dtc").onclick = () => el.classList.remove("show");
+  $("#dts").onclick = () => {
+    if (el._saved) { el._saved.P.open({ uri: el._saved.uri, mime: el._saved.mime }).catch(() => {}); return; }
+    try { frames.drop.contentWindow.ffSaveGot(el._id); } catch (e) {} el.classList.remove("show");
+  };
+  return el;
+}
+async function gotFile(o) {
+  if (shareActive) return;
+  const el = toastEl(); clearTimeout(dtTimer); el._id = o.id; el._saved = null; const saved = await autoSave(o.id);
+  $("b", el).textContent = saved ? "Saved to Downloads" : "Received " + o.name; $("small", el).textContent = saved ? o.name : "Tap Save / Open to keep it";
+  $("i", el).style.width = "100%"; $(".dta", el).hidden = false; $("#dts").textContent = saved ? "Open" : "Save / Open"; el._saved = saved;
+  el.classList.add("show", "ok"); ffSound.done(); dtTimer = setTimeout(() => el.classList.remove("show"), 25000);
 }
 addEventListener("message", e => {
   if (e.data && e.data.ffDrop) { dropToast(e.data.ffDrop); return; }
