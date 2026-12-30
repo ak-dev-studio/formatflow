@@ -51,11 +51,11 @@ async function takeAuthUrl(u) {
 }
 let signedIn = null;
 ffSB.auth.onAuthStateChange((ev, s) => {
-  const on = !!(s && s.user); $("#gate").hidden = on;
+  const on = !!(s && s.user); $("#gate").hidden = on; if (on) ensureFrame("drop");
   if (on && signedIn !== true && !shareActive && showApp.cur === null && !(history.state && history.state.t)) home();
   signedIn = on;
 });
-ffSB.auth.getSession().then(({ data }) => { $("#gate").hidden = !!data.session; });
+ffSB.auth.getSession().then(({ data }) => { $("#gate").hidden = !!data.session; if (data.session) ensureFrame("drop"); });
 
 /* ---------- shell ---------- */
 const I = {
@@ -69,7 +69,7 @@ const I = {
 };
 const CH = '<svg class="chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>';
 const TABS = { drop: ["FormatFlow Drop", "drop/index.html"], tax: ["Advance tax", "tools/advtax.html"] };
-const APP_VERSION = "1.9";
+const APP_VERSION = "2.0";
 const frames = {};
 const TITLES = { img: "Images to PDF", merge: "Merge PDFs", comp: "Compress PDF", pages: "Pages", photo: "Photo & signature", profile: "Profile" };
 function chrome(title, back) {
@@ -79,11 +79,15 @@ function chrome(title, back) {
 function activeTab(t) { document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); }
 function showApp(on) { app.hidden = !on; for (const k in frames) frames[k].hidden = on || frames[k]._k !== showApp.cur; }
 showApp.cur = null;
+function ensureFrame(t) {
+  if (frames[t]) return frames[t]; const src = TABS[t][1], f = document.createElement("iframe");
+  f.className = "frm"; f.src = src; f._k = t; f.allow = "camera;clipboard-write"; f.hidden = true; $("#main").appendChild(f); frames[t] = f; return f;
+}
 function tab(t) {
   activeTab(t);
   if (t === "home") { showApp.cur = null; chrome(); home(); showApp(true); return; }
   const [title, src] = TABS[t];
-  if (!frames[t]) { const f = document.createElement("iframe"); f.className = "frm"; f.src = src; f._k = t; f.allow = "camera;clipboard-write"; $("#main").appendChild(f); frames[t] = f; }
+  ensureFrame(t);
   showApp.cur = t; chrome(title, t === "tax"); showApp(false);
 }
 function home() {
@@ -402,7 +406,30 @@ function sendToDrop() {
   const f = frames.drop, go = () => f.contentWindow.postMessage({ ffShared: SHARED.slice() }, "*");
   f.contentDocument && f.contentDocument.readyState === "complete" && f.contentDocument.getElementById("devs") ? go() : f.addEventListener("load", go, { once: true });
 }
+
+/* A card for files coming in while you are not on the Drop screen */
+let dtTimer;
+function dropToast(o) {
+  if (shareActive || showApp.cur === "drop") return;
+  let el = $("#dt");
+  if (!el) {
+    el = document.createElement("div"); el.id = "dt";
+    el.innerHTML = '<div class="dtx"><b></b><small></small><div class="dtb"><i></i></div><div class="dta"><button class="pri" id="dts">Save / Open</button></div></div><button id="dtc" aria-label="Close">✕</button>';
+    document.body.appendChild(el);
+    el.onclick = e => { if (e.target.closest("#dts,#dtc")) return; el.classList.remove("show"); goTab("drop"); };
+    $("#dtc").onclick = () => el.classList.remove("show");
+    $("#dts").onclick = () => { try { frames.drop.contentWindow.ffSaveGot(el._id); } catch (e) {} el.classList.remove("show"); };
+  }
+  clearTimeout(dtTimer); const b = $("b", el), s = $("small", el), bar = $("i", el), act = $(".dta", el);
+  if (o.t === "incoming" || o.t === "progress") {
+    b.textContent = "Receiving from " + (o.from || "your PC"); s.textContent = (o.label || "a file") + (o.pct ? "  ·  " + o.pct + "%" : ""); bar.style.width = (o.pct || 3) + "%"; act.hidden = true; el.classList.remove("ok"); el.classList.add("show");
+  } else if (o.t === "got") {
+    el._id = o.id; b.textContent = "Received " + o.name; s.textContent = "Tap Save / Open to keep it"; bar.style.width = "100%"; act.hidden = false; el.classList.add("show", "ok"); ffSound.done();
+    dtTimer = setTimeout(() => el.classList.remove("show"), 25000);
+  }
+}
 addEventListener("message", e => {
+  if (e.data && e.data.ffDrop) { dropToast(e.data.ffDrop); return; }
   if (!(e.data && e.data.ffSent) || !shareActive) return;
   setTimeout(closeShare, 2800);
 });

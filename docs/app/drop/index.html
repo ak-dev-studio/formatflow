@@ -251,7 +251,9 @@ async function start(user){
   const sh=new URLSearchParams(location.search).get("shared");if(sh){history.replaceState(null,"",location.pathname);loadShared()}
 }
 async function stop(){if(chan){try{await chan.untrack();await sb.removeChannel(chan)}catch(e){}}chan=null;uid=null;peers={};for(const k in xf)try{xf[k].pc.close()}catch(e){}xf={};renderDevs()}
-function status(t,ok){$("status").innerHTML=(ok?'<span class="dot"></span>':"")+t}
+function hostMsg(o){if(WIN0)try{window.chrome.webview.postMessage(o)}catch(e){}else if(EMB)try{parent.postMessage({ffDrop:o},"*")}catch(e){}}
+window.__got={};window.ffSaveGot=id=>{const g=__got[id];if(!g)return;const a=document.createElement("a");a.href=g.url;a.download=g.name;document.body.appendChild(a);a.click();a.remove()};
+function status(t,ok){hostMsg({t:"status",s:(ok?"online: ":"")+t.replace(/<[^>]*>/g,"").slice(0,80)});$("status").innerHTML=(ok?'<span class="dot"></span>':"")+t}
 const sig=(to,type,data,x)=>chan&&chan.send({type:"broadcast",event:"sig",payload:{to,from:myId,type,data,x}});
 $("sv").onclick=async()=>{const v=$("dn").value.trim().slice(0,24)||guess();myName=v;$("dn").value=v;localStorage.setItem("ffd-name",v);if(chan)await chan.track({name:v,t:Date.now()});$("sv").textContent="Saved";setTimeout(()=>$("sv").textContent="Save",1200)};
 sb.auth.onAuthStateChange((ev,s)=>{if(s&&s.user)start(s.user);else{$("auth").hidden=false;$("app").hidden=true;$("out").hidden=true}});
@@ -396,21 +398,21 @@ async function onSig(m){
 
 function recv(x,d){
   const t=xf[x];if(!t)return;
-  if(typeof d!=="string"){if(t.cur){t.cur.parts.push(d);t.cur.got+=d.byteLength;t.got=(t.got||0)+d.byteLength;const nw=performance.now();if(nw-(t.ui||0)>250){t.ui=nw;if(!t.t0)t.t0=nw;setRow(x,"Receiving "+esc(t.cur.name)+" · "+size(t.got)+" of "+size(t.total)+" · "+size(t.got/Math.max(.001,(nw-t.t0)/1000))+"/s",t.total?Math.round(t.got/t.total*100):100)}}return}
+  if(typeof d!=="string"){if(t.cur){t.cur.parts.push(d);t.cur.got+=d.byteLength;t.got=(t.got||0)+d.byteLength;const nw=performance.now();if(nw-(t.ui||0)>250){t.ui=nw;if(!t.t0)t.t0=nw;hostMsg({t:"progress",from:t.from,label:t.label,pct:t.total?Math.round(t.got/t.total*100):0});setRow(x,"Receiving "+esc(t.cur.name)+" · "+size(t.got)+" of "+size(t.total)+" · "+size(t.got/Math.max(.001,(nw-t.t0)/1000))+"/s",t.total?Math.round(t.got/t.total*100):100)}}return}
   const m=JSON.parse(d);
   if(m.t==="offer"){
     t.total=m.files.reduce((a,f)=>a+f.size,0);t.label=m.files.length===1?m.files[0].name:m.files.length+" files";
     $("at").textContent=(m.from||"A device")+" wants to send you "+(m.files.length===1?"a file":m.files.length+" files");
     $("ab").innerHTML=m.files.slice(0,5).map(f=>esc(f.name)+" <small>("+size(f.size)+")</small>").join("<br>")+(m.files.length>5?"<br>…and "+(m.files.length-5)+" more":"");
     t.from=m.from||"another device";
-    if(WIN0){t.dc.send(JSON.stringify({t:"accept"}));stageOpen(x,"r",t.from,t.label,size(t.total||0));setRow(x,"Starting…",0);try{window.chrome.webview.postMessage({t:"incoming",from:t.from,label:t.label})}catch(e){}}   // your own devices: no extra tap on the PC
+    if(WIN0||EMB){t.dc.send(JSON.stringify({t:"accept"}));stageOpen(x,"r",t.from,t.label,size(t.total||0));setRow(x,"Starting…",0);hostMsg({t:"incoming",from:t.from,label:t.label})}   // your own devices: no extra tap on the PC
     else $("ask").hidden=false;
     $("yes").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"accept"}));stageOpen(x,"r",t.from,t.label,size(t.total||0));setRow(x,"Starting…",0)};
     $("no").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"decline"}));t.done=true;try{t.pc.close()}catch(e){}};
   }else if(m.t==="start"){t.cur={name:m.name,type:m.type||"application/octet-stream",parts:[],got:0}}
   else if(m.t==="end"){const c=t.cur;t.cur=null;const url=URL.createObjectURL(new Blob(c.parts,{type:c.type}));
     const id="r"+x+"-"+rid();row(id,'<div class="t"><div><b>'+esc(c.name)+'</b><br><small>'+size(c.got)+'</small></div>'+(WIN0?'<small>Saved in Downloads ✓</small>':'<a href="'+url+'" download="'+esc(c.name)+'"><button class="pri">Download</button></a>')+'</div>');
-    const old=document.getElementById("r"+x);if(old)old.remove();if(WIN0){const a=document.createElement("a");a.href=url;a.download=c.name;document.body.appendChild(a);a.click();a.remove()}}
+    const old=document.getElementById("r"+x);if(old)old.remove();__got[id]={url,name:c.name};hostMsg({t:"got",id,name:c.name,from:t.from});if(WIN0){const a=document.createElement("a");a.href=url;a.download=c.name;document.body.appendChild(a);a.click();a.remove()}}
   else if(m.t==="done"){t.done=true;t.ok=true;try{t.dc.send(JSON.stringify({t:"ack"}))}catch(e){}if(ST.x===x)stageDone("Received from "+t.from);setTimeout(()=>{try{t.pc.close()}catch(e){}},2500)}
 }
 
