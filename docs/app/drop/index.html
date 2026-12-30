@@ -207,10 +207,13 @@ for(const el of[zone,document.body]){el.addEventListener("dragover",e=>{e.preven
 zone.addEventListener("dragenter",()=>zone.classList.add("over"));zone.addEventListener("dragleave",()=>zone.classList.remove("over"));
 zone.addEventListener("drop",e=>{e.preventDefault();e.stopPropagation();zone.classList.remove("over");const f=[...e.dataTransfer.files];if(f.length)choose(f)});
 document.body.addEventListener("drop",e=>e.preventDefault());
+let autoSend=false;
+addEventListener("message",e=>{if(e.data&&e.data.ffShared){autoSend=true;choose(e.data.ffShared)}});
 function choose(files){pending=files;const ids=Object.keys(peers);if(ids.length===1){sendFiles(ids[0],files);pending=[]}renderDevs()}
 async function loadShared(){try{const c=await caches.open("ffd-share"),ks=await c.keys(),out=[];for(const k of ks){const r=await c.match(k);out.push(new File([await r.blob()],decodeURIComponent(r.headers.get("x-name")||"file"),{type:r.headers.get("content-type")||""}));await c.delete(k)}if(out.length)choose(out)}catch(e){}}
 
 function renderDevs(){
+  if(autoSend&&pending.length&&Object.keys(peers).length===1){const p0=pending,t0=Object.keys(peers)[0];pending=[];autoSend=false;sendFiles(t0,p0)}
   const ids=Object.keys(peers),box=$("devs");
   $("pend").hidden=!pending.length;$("pend").textContent=pending.length?pending.length+" file"+(pending.length>1?"s":"")+" ready ("+size(pending.reduce((a,f)=>a+f.size,0))+"). Tap a device to send.":"";
   if(!ids.length){box.innerHTML='<p class="hint" style="margin:14px 0 0">No other device yet. Open <b>FormatFlow Drop</b> on your other device and sign in with the same account. It appears here by itself.</p>';return}
@@ -262,7 +265,7 @@ async function sendFiles(to,files){
         }
         dc.send(JSON.stringify({t:"done"}));
         while(dc.bufferedAmount>0)await new Promise(r=>setTimeout(r,100));
-        xf[x].done=true;setRow(x,"Sent to "+esc(peers[to]?peers[to].name:"the other device")+" ✓",100);setTimeout(()=>{try{pc.close()}catch(e){}},1500);
+        xf[x].done=true;setRow(x,"Sent to "+esc(peers[to]?peers[to].name:"the other device")+" ✓",100);try{if(window.parent!==window)parent.postMessage({ffSent:1},"*")}catch(e){}setTimeout(()=>{try{pc.close()}catch(e){}},1500);
       }catch(err){fail(x,"Sending stopped.")}
     }
   };
@@ -290,13 +293,15 @@ function recv(x,d){
     t.total=m.files.reduce((a,f)=>a+f.size,0);t.label=m.files.length===1?m.files[0].name:m.files.length+" files";
     $("at").textContent=(m.from||"A device")+" wants to send you "+(m.files.length===1?"a file":m.files.length+" files");
     $("ab").innerHTML=m.files.slice(0,5).map(f=>esc(f.name)+" <small>("+size(f.size)+")</small>").join("<br>")+(m.files.length>5?"<br>…and "+(m.files.length-5)+" more":"");
-    $("ask").hidden=false;
+    t.from=m.from||"another device";
+    if(WIN0){t.dc.send(JSON.stringify({t:"accept"}));setRow(x,"Starting…",0);try{window.chrome.webview.postMessage({t:"incoming",from:t.from,label:t.label})}catch(e){}}   // your own devices: no extra tap on the PC
+    else $("ask").hidden=false;
     $("yes").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"accept"}));setRow(x,"Starting…",0)};
     $("no").onclick=()=>{$("ask").hidden=true;t.dc.send(JSON.stringify({t:"decline"}));t.done=true;try{t.pc.close()}catch(e){}};
   }else if(m.t==="start"){t.cur={name:m.name,type:m.type||"application/octet-stream",parts:[],got:0}}
   else if(m.t==="end"){const c=t.cur;t.cur=null;const url=URL.createObjectURL(new Blob(c.parts,{type:c.type}));
     const id="r"+x+"-"+rid();row(id,'<div class="t"><div><b>'+esc(c.name)+'</b><br><small>'+size(c.got)+'</small></div><a href="'+url+'" download="'+esc(c.name)+'"><button class="pri">Download</button></a></div>');
-    const old=document.getElementById("r"+x);if(old)old.remove()}
+    const old=document.getElementById("r"+x);if(old)old.remove();if(WIN0){const a=document.createElement("a");a.href=url;a.download=c.name;document.body.appendChild(a);a.click();a.remove()}}
   else if(m.t==="done"){t.done=true;try{t.pc.close()}catch(e){}}
 }
 
