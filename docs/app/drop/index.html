@@ -288,10 +288,10 @@ $("devs").addEventListener("drop",e=>{const d=e.target.closest(".dev");if(!d)ret
 function mkPc(x,to){
   const pc=new RTCPeerConnection(ICE);xf[x].pc=pc;xf[x].q=[];
   pc.onicecandidate=e=>{if(e.candidate)sig(to,"ice",e.candidate.toJSON(),x)};
-  pc.onconnectionstatechange=()=>{if(["failed","disconnected"].includes(pc.connectionState)&&xf[x]&&!xf[x].done)fail(x,"The connection dropped.")};
+  pc.onconnectionstatechange=()=>{const t=xf[x];if(!t)return;if(pc.connectionState==="connected")t.up=true;if(pc.connectionState==="failed"&&!t.done)fail(x,t.up?"The connection dropped.":"These devices could not reach each other. Put both on the same Wi-Fi or hotspot and try again.")};
   return pc;
 }
-function fail(x,msg){const t=xf[x];if(!t||t.done)return;t.done=true;setRow(x,msg,null,true);try{t.pc.close()}catch(e){}}
+function fail(x,msg){const t=xf[x];if(!t||t.done)return;t.done=true;setRow(x,msg,null,true);if(EMB&&t.role==="r")hostMsg({t:"fail"});try{t.pc.close()}catch(e){}}
 
 /* Transfer stage: a file flies from one device to the other */
 const ST={x:null,t:0,sp:0,hide:0};

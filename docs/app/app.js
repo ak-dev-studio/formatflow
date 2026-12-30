@@ -417,6 +417,8 @@ async function autoSave(id) {   // straight into the Downloads folder, no share 
 }
 function dropToast(o) {
   if (o.t === "got") { gotFile(o); return; }
+  if (o.t === "fail") { const d = $("#dt"); if (d && !d.classList.contains("ok")) d.classList.remove("show"); return; }
+  if (o.t !== "incoming" && o.t !== "progress") return;   // "status" messages are not files
   if (shareActive || showApp.cur === "drop") return;
   const el = toastEl(); clearTimeout(dtTimer); const b = $("b", el), s = $("small", el), bar = $("i", el);
   b.textContent = "Receiving from " + (o.from || "your PC"); s.textContent = (o.label || "a file") + (o.pct ? "  ·  " + o.pct + "%" : ""); bar.style.width = (o.pct || 3) + "%"; $(".dta", el).hidden = true; el.classList.remove("ok"); el.classList.add("show");
