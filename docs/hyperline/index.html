@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#131818">
+  <title>HYPERLINE — Passo Sera</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2050%2050%22%20%3E%3Cstyle%3Esvg%7Bfill%3A%23151a20%7D%40media(prefers-color-scheme%3Adark)%7Bsvg%7Bfill%3A%23f4f4ed%7D%7D%3C%2Fstyle%3E%3Cpath%20transform%3D%22translate(9.8%209)%20skewX(-17)%22%20d%3D%22M0%200H8.8V12.5H31.2V0H40V32H31.2V19.4H8.8V32H0Z%22%2F%3E%3C%2Fsvg%3E">
+  <script type="module" crossorigin src="./assets/index-ISZy0dTK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DYYNhs3J.css">
+</head>
+<body>
+  <canvas id="world" aria-label="Hyperline driving game"></canvas>
+  <main id="hud" hidden></main>
+  <div id="overlay" hidden></div>
+  <div id="load">
+    <div id="plates" aria-hidden="true">
+      <img class="plate visible" alt="" fetchpriority="high" src="./plates/2.webp">
+      <img class="plate" alt="">
+    </div>
+    <div class="bootBlock">
+      <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 367.1 32" role="img" aria-label="Hyperline" fill="currentColor"><g transform="translate(9.8 0) skewX(-17)" fill-rule="evenodd"><path transform="translate(0 0)" d="M0 0H8.8V12.5H31.2V0H40V32H31.2V19.4H8.8V32H0Z"/><path transform="translate(43 0)" d="M0 0H10.8L22 12.4 33.2 0H44L26.4 19.4V32H17.6V19.4Z"/><path transform="translate(89.5 0)" d="M0 32V0H28C36.3 0 40.2 3.5 40.2 11S36.3 22 28 22H8.8V32ZM8.8 6.9V15.1H27C30.1 15.1 31.6 14.1 31.6 11S30.1 6.9 27 6.9Z"/><path transform="translate(134.2 0)" d="M0 0H37V6.9H8.8V12.6H34V19.3H8.8V25.1H37V32H0Z"/><path transform="translate(176.2 0)" d="M0 32V0h28c8.3 0 12.2 3.3 12.2 10.7 0 6.2-3 9.5-9 10.5l10.1 10.8h-11.1l-9.7-11H11v-6.6h16c3.1 0 4.6-.9 4.6-3.8 0-2.8-1.4-3.8-4.6-3.8H8.6V32Z"/><path transform="translate(222 0)" d="M0 0H8.8V25.1H33V32H0Z"/><path transform="translate(259.5 0)" d="M0 0H8.8V32H0Z"/><path transform="translate(273.8 0)" d="M0 32V0H9.8L32.2 19.8V0H41V32H31.2L8.8 12.2V32Z"/><path transform="translate(320.3 0)" d="M0 0H37V6.9H8.8V12.6H34V19.3H8.8V25.1H37V32H0Z"/></g></svg></div>
+      <p class="routeName">Passo Sera</p>
+    </div>
+    <div class="photoNote">
+      <span id="plateName">Starting grid</span>
+      <span id="platePlace">Lago di Sera</span>
+    </div>
+    <div class="loadFooter">
+      <aside class="boarding" aria-label="Driving controls">
+        <span><kbd>W</kbd> Drive</span><span><kbd>A</kbd><kbd>D</kbd> Steer</span><span><kbd>S</kbd> Brake</span><span><kbd>C</kbd> Camera</span><span><kbd>Esc</kbd> Menu</span>
+      </aside>
+      <div class="loadMeter">
+        <p id="loadMessage" role="status">Opening the route</p>
+        <span class="loadNumber" aria-hidden="true"></span>
+        <div id="bar"></div>
+      </div>
+    </div>
+  </div>
+</body></html>
