@@ -3,6 +3,12 @@ on:
   workflow_dispatch: {}
   push:
     paths: ['formatflow-mobile/**']
+permissions:
+  contents: write
+env:
+  FF_KS_PASS: ${{ secrets.FF_KS_PASS }}
+  FF_KS_B64: ${{ secrets.FF_KS_B64 }}
+  FF_VER: ${{ github.run_number }}
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -21,11 +27,21 @@ jobs:
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' "$M"
+      - name: Signing key
+        run: echo "$FF_KS_B64" | base64 -d > android/ff.keystore
       - run: npx cap sync android
       - name: Build
         working-directory: formatflow-mobile/android
-        run: chmod +x gradlew && ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: FormatFlow-apk
-          path: formatflow-mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          path: formatflow-mobile/android/app/build/outputs/apk/release/app-release.apk
+      - name: Publish download
+        working-directory: formatflow-mobile/android
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk /tmp/FormatFlow.apk
+          gh release delete android --cleanup-tag -y --repo "$GITHUB_REPOSITORY" || true
+          gh release create android /tmp/FormatFlow.apk --repo "$GITHUB_REPOSITORY" --title "FormatFlow for Android" --notes "build ${{ github.run_number }}" --latest=false
