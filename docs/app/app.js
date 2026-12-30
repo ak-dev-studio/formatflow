@@ -429,7 +429,7 @@ function shareMode(s) {
 (async () => {
   const s = await readShared();
   if (s && s.files.length) { shareMode(s); return; }
-  const sp = $("#splash"); buildSplash(sp); ffSound.whoosh();
+  const sp = $("#splash"); if (typeof buildSplash === "function") buildSplash(sp); ffSound.whoosh();
   const t1 = setTimeout(() => ffSound.done(), 2300);
   const end = () => { clearTimeout(t1); if (sp.isConnected) { sp.classList.add("out"); setTimeout(() => sp.remove(), 500); } };
   setTimeout(end, 4700); sp.onclick = end;      // tap to skip
